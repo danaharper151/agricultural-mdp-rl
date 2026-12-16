@@ -2,7 +2,6 @@
 
 A comprehensive implementation and comparative analysis of MDP solution algorithms (Value Iteration, Policy Iteration, Q-Learning) applied to agricultural resource management optimization.
 
-**COMP 569: Artificial Intelligence - Final Project**
 
 ---
 
@@ -391,10 +390,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ##  Acknowledgments
 
-- **COMP 569 Course Staff:** For guidance on MDP theory and reinforcement learning foundations
-- **Anthropic Claude Sonnet 4.5:** For build assistance, and debugging.
+- **Professor Reza Abdolee:** For guidance and support throughout the project
+- **Anthropic Claude Sonnet 4.5:** For build assistance, and debugging
 - **Open Source Community:** NumPy, Matplotlib, SciPy, and Jupyter teams for excellent tools
-
 
 ---
 
@@ -409,6 +407,15 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+##  Project Highlights
+
+-  **Optimal Configuration Discovered:** Linear ε-decay with 6.2% improvement
+-  **Statistical Validation:** All claims validated with p < 0.05 significance
+-  **Comprehensive Experimentation:** 60+ configurations systematically tested
+-  **Impressive Results:** Q-learning achieves 97% of optimal (VI) performance
+  
+---
+
 ##  Academic Context
 
 This project demonstrates:
@@ -416,14 +423,7 @@ This project demonstrates:
 -  **Dynamic Programming:** Value Iteration and Policy Iteration implementation
 -  **Reinforcement Learning:** Q-learning with systematic hyperparameter optimization
 -  **Statistical Validation:** Rigorous hypothesis testing and confidence interval analysis
--  **Scientific Communication:** Professional documentation, visualization, and reporting
-
-**Key Learning Outcomes:**
-1. Application of MDP framework to real-world sequential decision problems
-2. Comparative analysis of planning vs. learning approaches
-3. Importance of exploration strategy in model-free RL
-4. Rigorous experimental methodology and statistical validation
-5. Professional software engineering and documentation practices
+-  **Scientific Communication:** Comprehensive documentation, visualization, and reporting
 
 ---
 
@@ -441,22 +441,6 @@ If you use this work, please cite:
   howpublished = {\url{https://github.com/danaharper151/agricultural-mdp-rl}}
 }
 ```
-
----
-
-##  Project Highlights
-
--  **Optimal Configuration Discovered:** Linear ε-decay with 6.2% improvement
--  **Statistical Validation:** All claims validated with p < 0.05 significance
--  **Comprehensive Experimentation:** 60+ configurations systematically tested
--  **Impressive Results:** Q-learning achieves 97% of optimal (VI) performance
--  **Graduate-Level Work:** Rigorous methodology, professional presentation
-
----
-
-** Star this repository if you found it helpful!**
-
-
 
 ---
 
