@@ -87,7 +87,7 @@ Multi-objective design balancing yield, cost efficiency, and environmental susta
 
 ##  Key Findings
 
-> **Revised December 2026.** The first version of the experiments trained each Q-learning setting once, ranked settings by the reward earned while still exploring, and built some confidence intervals from randomly generated numbers. The notebook now trains every setting with 20 seeds, scores the policy each run learned, and computes all intervals and tests from measured results. The findings below are the corrected ones. `docs/final_report.pdf` was written before this revision and still reports the original numbers.
+> **Revised December 2026.** The first version of the experiments trained each Q-learning setting once, ranked settings by the reward earned while still exploring, and built some confidence intervals from randomly generated numbers. The notebook now trains every setting with 20 seeds, scores the policy each run learned, and computes all intervals and tests from measured results. The findings below are the corrected ones.
 
 ### Exploration strategy has the largest effect
 
