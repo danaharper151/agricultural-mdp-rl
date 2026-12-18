@@ -239,14 +239,9 @@ agricultural-mdp-rl/
 │
 ├── Agricultural_MDP_Complete.ipynb     # Complete implementation notebook
 │
-├── results/                            # Experimental results and visualizations
-│   ├── dashboard.png     # 6-panel parameter tuning dashboard
-│   ├── stats.png         # Statistical analysis plots
-│   ├── mdp.png           # Decision-cycle diagram
-│   └── summary.png
-│
-└── docs/                               # Additional documentation
-    └── final_report.pdf                # Project report (written before the December 2026 revision)
+├── results/                            # Figures shown in this README
+│   ├── dashboard.png                   # Six-panel experiment dashboard
+│   └── stats.png                       # Statistical analysis plots
 ```
 
 ---
@@ -382,6 +377,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Dana Harper**
 - **GitHub:** danaharper151(https://github.com/danaharper151)
+
+
+**Course:** COMP 569 - Artificial Intelligence  
+**Institution:** California State University Channel Islands  
+**Semester:** Spring 2026    
+**Instructor:** Professor Abdolee
 
 ---
 
