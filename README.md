@@ -29,16 +29,17 @@ This project addresses the challenge of agricultural resource management through
 
 ### Problem Formulation
 
-**State Space (108 states):**
-- Soil Moisture: {low, medium, high}
-- Water Availability: {scarce, moderate, abundant}
-- Growth Stage: {early, mid, late, mature}
+**State Space (108 states = 3 × 4 × 3 × 3):**
+- Soil Moisture: {dry, moderate, wet}
+- Crop Stage: {seedling, vegetative, flowering, mature}
+- Nutrients: {depleted, adequate, rich}
+- Water Reserves: {low, medium, high}
 
 **Action Space:**
-- Do Nothing (passive observation)
-- Irrigate (increase soil moisture)
-- Fertilize (enhance growth)
-- Harvest (collect crop, terminate episode)
+- Irrigate (raise soil moisture, uses water reserves)
+- Fertilize (raise nutrients)
+- Harvest (collect a mature crop; ends the episode)
+- Conserve (do nothing; moisture falls, rain may refill reserves)
 
 **Reward Function:**
 ```
@@ -86,31 +87,31 @@ Multi-objective design balancing yield, cost efficiency, and environmental susta
 
 ##  Key Findings
 
-### Primary Discovery: Exploration Strategy is Critical
+> **Revised December 2026.** The first version of the experiments trained each Q-learning setting once, ranked settings by the reward earned while still exploring, and built some confidence intervals from randomly generated numbers. The notebook now trains every setting with 20 seeds, scores the policy each run learned, and computes all intervals and tests from measured results. The findings below are the corrected ones. `docs/final_report.pdf` was written before this revision and still reports the original numbers.
 
-**Linear ε-Decay** emerged as the optimal exploration strategy for Q-learning:
+### Exploration strategy has the largest effect
 
-- **Mean Reward:** 144.65 ± 0.54
-- **Improvement over Baseline:** +6.2% (vs. Fixed ε=0.1: 136.17)
-- **Statistical Significance:** p < 0.0001 (highly significant)
-- **Effect Size:** Cohen's d = 0.76 (medium-to-large practical effect)
+Greedy policy reward after 5,000 training episodes, mean of 20 seeds (optimal policy ≈ 145.1):
 
-### Secondary Findings
+| Strategy | Mean reward | 95% CI | Runs within 1% of optimal |
+|---|---|---|---|
+| Fixed ε = 0.01 | 112.6 | 112.0 – 113.3 | 0 of 20 |
+| Fixed ε = 0.1 (baseline) | 140.0 | 138.0 – 142.1 | 4 of 20 |
+| Fixed ε = 0.3 | 144.0 | 142.9 – 145.0 | 16 of 20 |
+| **Linear decay** (1.0 → 0.01 over 2,000 episodes) | **144.7** | **144.2 – 145.1** | **19 of 20** |
+| Exponential decay (×0.995 per episode) | 139.1 | 136.5 – 141.8 | 6 of 20 |
 
-1. **Discount Factor Impact:** All γ values (0.5-0.99) achieved similar final rewards (~144-145), but convergence speed varied dramatically (17 to 1000 iterations)
+- **Linear decay beat the fixed ε = 0.1 baseline** by 4.6 reward (bootstrap 95% CI 2.8 to 6.6; Cohen's d = 1.48; Holm-corrected p < 0.001).
+- **Exponential decay was not significantly different from the baseline** (−0.9, CI −4.0 to +2.1; p = 0.56). At 0.995 per episode it reaches its ε = 0.01 floor by episode 919 and stops exploring. A slower decay rate was not tested.
+- **Fixed ε = 0.3 learns a near-optimal policy** even though its training reward is low, because 30% of its training actions are random.
+- **Fixed ε = 0.01 settles on a worse routine** in every run.
 
-2. **Learning Rate Optimization:** α = 0.1 provides optimal balance between convergence speed and stability
+### Other findings
 
-3. **Algorithm Comparison:** Q-learning achieves 97% of optimal performance (Value Iteration benchmark) without requiring transition model knowledge
-
-4. **Statistical Validation:** All experimental claims validated with 95% confidence intervals and rigorous hypothesis testing
-
-### Unexpected Result
-
-Linear ε-decay outperformed exponential decay, contrary to conventional wisdom. Analysis suggests this is due to:
-- Sparse reward structure (harvest rewards arrive late in episodes)
-- Delayed credit assignment requirements
-- Need for sustained exploration in early-to-mid training phases
+1. **Discount factor:** every γ from 0.5 to 0.99 earned the same reward (about 145, within the confidence intervals), because the best route to harvest takes only 4-5 steps. γ changed the cost of planning: Value Iteration took 17 sweeps at γ = 0.5 and 205 at γ = 0.95, and hit its 1,000-sweep cap at γ = 0.99.
+2. **Learning rate** (at ε = 0.1): α = 0.3 and 0.5 came within about 1 reward of optimal; α = 0.1 averaged 140.0 and α = 0.01 averaged 112.3.
+3. **Harvest value:** raising the harvest reward from 50 to 200 raises total reward by exactly that amount and leaves the optimal routine unchanged.
+4. **Planning vs learning:** Value and Policy Iteration find the same optimal policy (Policy Iteration in 7 iterations). Q-learning at the Part 5 settings reaches about 96.5% of optimal reward, and with linear ε-decay about 99.7%.
 
 ---
 
@@ -185,29 +186,28 @@ The notebook is organized into parts:
 
 ### Performance Comparison
 
-| Algorithm | Mean Reward | Convergence | Notes |
+| Method | Mean reward per episode | Convergence | Notes |
 |-----------|-------------|-------------|-------|
-| Value Iteration | ~149 (optimal) | 205 iterations | Ground truth optimal policy |
-| Policy Iteration | ~149 (optimal) | ~50 iterations | Faster convergence than VI |
-| Q-Learning (baseline) | 136.17 ± 5.04 | ~3000 episodes | Fixed ε = 0.1 |
-| **Q-Learning (optimal)** | **144.65 ± 0.54** | **~2000 episodes** | **Linear ε-decay** |
+| Value Iteration | 145.1 (optimal) | 205 sweeps (γ = 0.95) | Needs the transition model |
+| Policy Iteration | 145.1 (optimal) | 7 iterations | Same policy as Value Iteration |
+| Q-learning, fixed ε = 0.1 | 140.0 (95% CI 138.0 – 142.1) | 5,000 episodes | Mean of 20 seeds |
+| **Q-learning, linear ε-decay** | **144.7 (144.2 – 145.1)** | **5,000 episodes** | **Mean of 20 seeds** |
 
 ### Exploration Strategy Results
 
 ![Comprehensive Dashboard](results/dashboard.png)
-*6-panel parameter tuning dashboard showing discount factor, learning rate, exploration strategy, and reward sensitivity analysis.*
+*Six panels, all from measured results: discount factor, learning rate, exploration strategy (learned policy vs training reward), harvest value, measured run time, and learning curves.*
 
-### Statistical Validation
+### Statistical Analysis
 
 ![Statistical Analysis](results/stats.png)
-*Confidence intervals, hypothesis testing, and effect size analysis validating experimental claims.*
+*Left: each dot is one training run's greedy-policy reward, with the mean and 95% CI. Right: planned comparisons with bootstrap 95% CIs (green = significant after Holm correction).*
 
 ### Key Metrics
 
-- **Optimal Configuration:** γ=0.95, α=0.1, Linear ε-decay (1.0→0.01)
-- **Performance Improvement:** 6.2% over baseline (statistically significant)
-- **Convergence Efficiency:** ~33% faster convergence with optimal exploration
-- **Model-Free Effectiveness:** Q-learning achieves 97% of optimal (VI) performance
+- **Best settings found** (each tested one at a time): linear ε-decay, α = 0.3–0.5; γ made no measurable difference to reward
+- **Improvement over the fixed ε = 0.1 baseline:** +4.6 reward (about 3.3%), statistically significant
+- **Model-free effectiveness:** Q-learning with linear decay reaches about 99.7% of the optimal reward
 
 ---
 
@@ -241,11 +241,12 @@ agricultural-mdp-rl/
 │
 ├── results/                            # Experimental results and visualizations
 │   ├── dashboard.png     # 6-panel parameter tuning dashboard
-│   ├── stats.png        # Statistical validation plots
-│   
+│   ├── stats.png         # Statistical analysis plots
+│   ├── mdp.png           # Decision-cycle diagram
+│   └── summary.png
 │
 └── docs/                               # Additional documentation
-    └── final_report.pdf                # Complete project report
+    └── final_report.pdf                # Project report (written before the December 2026 revision)
 ```
 
 ---
@@ -266,61 +267,63 @@ agricultural-mdp-rl/
 
 **Learning (Model-Free):**
 - Q-Learning: Temporal difference updates with ε-greedy exploration
-- Systematic hyperparameter tuning across 60+ configurations
+- Systematic experiments across 19 configurations, 20 seeds per Q-learning setting
 
 ### Evaluation Framework
 
-**Statistical Rigor:**
-- 95% confidence intervals for all mean rewards
-- Independent samples t-tests for pairwise comparisons
-- Cohen's d effect size quantification
-- Multiple comparison validation
+**Experimental design:**
+- 20 random seeds (one full training run each) for every Q-learning setting
+- 5,000 training episodes per run
+- Each run is scored by its greedy policy (no exploration) over 200 evaluation episodes; reward during training is reported separately
+- The Value Iteration policy, scored the same way, is the optimal reference
+- Settings changed one at a time from the Part 5 baseline (α = 0.1, γ = 0.95, ε = 0.1)
 
-**Experimental Design:**
-- Fixed random seeds for reproducibility
-- 5000 training episodes per Q-learning run
-- Final 100 episodes averaged for performance metrics
-- Baseline configuration established for controlled comparisons
+**Statistics:**
+- 95% t-based confidence intervals over seeds (or over evaluation episodes for a single fixed policy)
+- Two-sided Welch t-tests for five planned exploration comparisons, Holm-corrected
+- Bootstrap 95% confidence intervals for differences in means
+- Cohen's d effect sizes
 
 ---
 
 ##  Experimental Results Summary
 
 ### Discount Factor (γ) Experiments
+Value Iteration policy for each γ, scored over 200 episodes:
 
-| γ | Mean Reward | Std Dev | VI Convergence |
-|---|-------------|---------|----------------|
-| 0.5 | 145.09 | 2.82 | 17 iterations |
-| 0.7 | 144.44 | 2.13 | 31 iterations |
-| 0.9 | 145.01 | 1.69 | 100 iterations |
-| 0.95 | 145.04 | 1.58 | 205 iterations |
-| 0.99 | 145.07 | 1.94 | 1000 iterations |
+| γ | Mean reward | 95% CI | VI sweeps |
+|---|-------------|--------|-----------|
+| 0.5 | 144.7 | 144.1 – 145.4 | 17 |
+| 0.7 | 145.0 | 144.8 – 145.2 | 31 |
+| 0.9 | 145.0 | 144.8 – 145.2 | 100 |
+| 0.95 | 145.0 | 144.8 – 145.2 | 205 |
+| 0.99 | 145.0 | 144.8 – 145.2 | 1,000 (cap; not converged) |
 
-**Conclusion:** Minimal impact on final reward quality; primary effect is convergence speed.
+**Conclusion:** no measurable effect on reward; higher γ costs more planning sweeps.
 
 ### Learning Rate (α) Experiments
+Q-learning at ε = 0.1, γ = 0.95, 20 seeds per α:
 
-| α | Final Reward | Convergence Quality |
-|---|--------------|---------------------|
-| 0.01 | ~120 | Too slow (incomplete) |
-| 0.05 | ~135 | Slow but stable |
-| **0.1** | **144.65** | **Optimal balance** |
-| 0.3 | ~138 | Fast but unstable |
-| 0.5 | ~125 | Highly unstable |
+| α | Greedy policy reward | 95% CI | Training reward (last 100 episodes) |
+|---|--------------|--------|-----|
+| 0.01 | 112.3 | 112.0 – 112.6 | 108.0 |
+| 0.05 | 130.9 | 129.6 – 132.2 | 121.9 |
+| 0.1 | 140.0 | 138.0 – 142.1 | 130.7 |
+| 0.3 | 144.3 | 143.9 – 144.8 | 134.9 |
+| **0.5** | **144.8** | **144.6 – 145.0** | 134.8 |
 
-**Conclusion:** α = 0.1 provides best trade-off between speed and stability.
+**Conclusion:** larger learning rates reached near-optimal policies within 5,000 episodes in this small environment.
 
 ### Exploration Strategy Experiments
+See the table under [Key Findings](#key-findings). Planned comparisons (two-sided Welch t-tests, Holm-corrected):
 
-| Strategy | Mean Reward | 95% CI | Statistical Significance |
-|----------|-------------|--------|--------------------------|
-| Fixed ε=0.01 | 114.52 | [112.41, 116.63] | - |
-| Fixed ε=0.1 | 136.17 | [131.13, 141.21] | Baseline |
-| Fixed ε=0.3 | 115.39 | [105.74, 125.04] | - |
-| **Linear Decay** | **144.65** | **[144.11, 145.19]** | **p < 0.0001** |
-| Exponential Decay | 139.13 | [136.33, 141.93] | p = 0.155 (ns) |
-
-**Conclusion:** Linear ε-decay provides statistically significant improvement (Cohen's d = 0.76).
+| Comparison | Difference | Bootstrap 95% CI | Cohen's d | Holm p |
+|---|---|---|---|---|
+| Fixed 0.01 vs Fixed 0.1 | −27.4 | −29.2 to −25.4 | −8.58 | < 0.001 |
+| Fixed 0.3 vs Fixed 0.1 | +3.9 | +2.0 to +6.1 | +1.14 | 0.002 |
+| Linear decay vs Fixed 0.1 | +4.6 | +2.8 to +6.6 | +1.48 | < 0.001 |
+| Exponential decay vs Fixed 0.1 | −0.9 | −4.0 to +2.1 | −0.19 | 0.56 |
+| Linear decay vs Exponential decay | +5.5 | +3.2 to +8.0 | +1.37 | < 0.001 |
 
 ---
 
@@ -380,12 +383,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Dana Harper**
 - **GitHub:** danaharper151(https://github.com/danaharper151)
 
-
-**Course:** COMP 569 - Artificial Intelligence  
-**Institution:** California State University Channel Islands  
-**Semester:** Spring 2026    
-**Instructor:** Professor Abdolee
-
 ---
 
 ##  Acknowledgments
@@ -398,22 +395,19 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ##  Project Statistics
 
-- **Total Lines of Code:** ~2,500+
-- **Experimental Configurations:** 60+
-- **Training Episodes:** 300,000+ (across all experiments)
-- **Statistical Tests Conducted:** 25+
-- **Visualizations Generated:** 15+
+- **Experimental configurations:** 19 (5 discount factors, 5 learning rates, 5 exploration strategies, 4 harvest values)
+- **Q-learning training runs in Part 8:** 200 (20 seeds × 10 settings; fixed ε = 0.1 at α = 0.1 appears in both experiments), about 1,000,000 training episodes
+- **Statistical tests:** 5 planned comparisons, Holm-corrected
 - **Development Time:** 50+ hours
 
 ---
 
 ##  Project Highlights
 
--  **Optimal Configuration Discovered:** Linear ε-decay with 6.2% improvement
--  **Statistical Validation:** All claims validated with p < 0.05 significance
--  **Comprehensive Experimentation:** 60+ configurations systematically tested
--  **Impressive Results:** Q-learning achieves 97% of optimal (VI) performance
-  
+- **Best exploration strategy:** linear ε-decay, 19 of 20 runs within 1% of the optimal reward
+- **Honest comparison:** learned policies scored over 20 seeds, with confidence intervals and corrected significance tests
+- **Planning vs learning:** model-free Q-learning reaches about 99.7% of the optimal reward without the transition model
+
 ---
 
 ##  Academic Context
